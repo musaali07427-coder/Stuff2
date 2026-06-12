@@ -162,11 +162,17 @@ export interface ActivityDay {
 export interface Settings {
   apiKey: string;
   ankiConnectUrl: string;
+  /** Fire a browser notification when a streak is about to end. */
+  remindersEnabled: boolean;
+  /** Local hour (0-23) after which the streak reminder may fire. */
+  reminderHour: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   apiKey: '',
   ankiConnectUrl: 'http://127.0.0.1:8765',
+  remindersEnabled: false,
+  reminderHour: 18,
 };
 
 export function uid(): string {

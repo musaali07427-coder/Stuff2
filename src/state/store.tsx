@@ -181,22 +181,4 @@ export function useStore(): Store {
   return ctx;
 }
 
-/** Current streak of consecutive study days ending today or yesterday. */
-export function computeStreak(activity: ActivityDay[]): number {
-  const days = new Set(activity.filter((a) => a.reviews + a.quizzes > 0).map((a) => a.id));
-  if (days.size === 0) return 0;
-  const d = new Date();
-  const key = (date: Date) => {
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${date.getFullYear()}-${m}-${day}`;
-  };
-  // Streak may end today or yesterday (today's session not done yet).
-  if (!days.has(key(d))) d.setDate(d.getDate() - 1);
-  let streak = 0;
-  while (days.has(key(d))) {
-    streak += 1;
-    d.setDate(d.getDate() - 1);
-  }
-  return streak;
-}
+// Streak/statistics helpers live in lib/stats.ts (computeStats).

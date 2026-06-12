@@ -1,14 +1,16 @@
-// Main dashboard: study stats, streak, recent uploads, weak topics,
-// revision suggestions.
+// Main dashboard: study stats + streak + heatmap + rewards, recent uploads,
+// weak topics, revision suggestions.
 
-import { useStore, computeStreak } from '../state/store';
+import { useStore } from '../state/store';
+import { computeStats } from '../lib/stats';
 import { hasApiKey } from '../lib/ai/client';
+import ProgressPanel from '../components/ProgressPanel';
 
 export default function Dashboard() {
   const { files, decks, quizzes, summaries, activity, setView } = useStore();
 
   const totalCards = decks.reduce((n, d) => n + d.cards.length, 0);
-  const streak = computeStreak(activity);
+  const stats = computeStats(activity);
 
   // Weak topics aggregated from all quiz attempts (latest first, deduped).
   const weakTopics: string[] = [];
@@ -47,11 +49,14 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="grid" style={{ marginBottom: 22 }}>
+      <div className="grid" style={{ marginBottom: 16 }}>
         <div className="card"><div className="stat"><span className="num">{files.length}</span><span className="lbl">Files uploaded</span></div></div>
         <div className="card"><div className="stat"><span className="num">{totalCards}</span><span className="lbl">Flashcards in {decks.length} deck{decks.length === 1 ? '' : 's'}</span></div></div>
         <div className="card"><div className="stat"><span className="num">{quizzes.length}</span><span className="lbl">Quizzes generated</span></div></div>
-        <div className="card"><div className="stat"><span className="num">{streak}🔥</span><span className="lbl">Day streak</span></div></div>
+      </div>
+
+      <div style={{ marginBottom: 16 }}>
+        <ProgressPanel activity={activity} />
       </div>
 
       <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
@@ -97,9 +102,11 @@ export default function Dashboard() {
           <div className="divider" />
           <h3>Today</h3>
           <div className="muted" style={{ fontSize: 13.5 }}>
-            {streak > 0
-              ? `You're on a ${streak}-day streak — review a deck or take a quiz to keep it alive.`
-              : 'Start a streak: review one deck or take one quiz today.'}
+            {stats.streakAtRisk
+              ? `Don't lose that ${stats.currentStreak}-day streak — one deck review or one quiz keeps it.`
+              : stats.studiedToday
+                ? `Nice work — ${stats.todayActions} study action${stats.todayActions === 1 ? '' : 's'} today.`
+                : 'Start a streak: review one deck or take one quiz today.'}
             {summaries.length === 0 && files.length > 0 && (
               <> You have files with no summary yet — a lecture recap takes one click.</>
             )}

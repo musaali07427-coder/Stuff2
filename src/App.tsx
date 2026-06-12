@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useStore, type View } from './state/store';
+import { useStreakReminder } from './hooks/useStreakReminder';
 import Dashboard from './views/Dashboard';
 import Library from './views/Library';
 import FileView from './views/FileView';
@@ -14,8 +15,10 @@ const NAV: { view: View; label: string; ico: string }[] = [
 ];
 
 export default function App() {
-  const { ready, view, setView, files } = useStore();
+  const { ready, view, setView, files, activity, settings } = useStore();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useStreakReminder(activity, settings);
 
   if (!ready) {
     return (
